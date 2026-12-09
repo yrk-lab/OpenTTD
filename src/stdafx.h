@@ -241,7 +241,7 @@ using namespace std::literals::string_view_literals;
 #endif
 
 /* Define the the platforms that use XDG */
-#if defined(WITH_PERSONAL_DIR) && defined(UNIX) && !defined(__APPLE__) && !defined(__EMSCRIPTEN__)
+#if defined(WITH_PERSONAL_DIR) && defined(UNIX) && !defined(__APPLE__) && !defined(__EMSCRIPTEN__) && !defined(WITH_PLAN9)
 #	define USE_XDG
 #endif
 
