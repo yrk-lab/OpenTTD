@@ -35,3 +35,9 @@ add_files(
     null_s.cpp
     null_s.h
 )
+
+add_files(
+    plan9_s.cpp
+    plan9_s.h
+    CONDITION OPTION_PLAN9
+)
