@@ -17,6 +17,7 @@
 #include "debug.h"
 #include "console_func.h"
 #include "settings_type.h"
+#include "video/video_driver.hpp"
 
 #include "safeguards.h"
 
@@ -116,6 +117,7 @@ void IConsolePrint(TextColour colour_code, const std::string &string)
 
 	IConsoleWriteToLogFile(str);
 	IConsoleGUIPrint(colour_code, str);
+	if (VideoDriver::GetInstance() != nullptr) VideoDriver::GetInstance()->ConsolePrint(str);
 }
 
 /**

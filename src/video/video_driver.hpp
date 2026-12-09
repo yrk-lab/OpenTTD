@@ -158,6 +158,12 @@ public:
 	virtual void EditBoxGainedFocus() {}
 
 	/**
+	 * The console printed a line (in a game with a GUI): a driver may show it elsewhere too.
+	 * @param str The line, made valid, with no colour.
+	 */
+	virtual void ConsolePrint([[maybe_unused]] const std::string &str) {}
+
+	/**
 	 * Get a list of refresh rates of each available monitor.
 	 * @return A vector of the refresh rates of all available monitors.
 	 */
