@@ -25,10 +25,13 @@ if(NOT OPTION_DEDICATED)
         CONDITION WIN32
     )
 
+    # Not on Plan 9: no external MIDI player there, and extmidi's child
+    # handling is POSIX's (kill, waitpid; Plan 9's libc waitpid waits for
+    # any child): the Plan 9 music driver or none
     add_files(
         extmidi.cpp
         extmidi.h
-        CONDITION UNIX
+        CONDITION UNIX AND NOT OPTION_PLAN9
     )
 
     add_files(
@@ -48,4 +51,10 @@ add_files(
     music_driver.hpp
     null_m.cpp
     null_m.h
+)
+
+add_files(
+    plan9_m.cpp
+    plan9_m.h
+    CONDITION OPTION_PLAN9
 )
