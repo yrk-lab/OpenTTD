@@ -32,6 +32,12 @@ if(NOT OPTION_DEDICATED)
         win32_v.h
         CONDITION WIN32
     )
+
+    add_files(
+        plan9_v.cpp
+        plan9_v.h
+        CONDITION OPTION_PLAN9
+    )
 endif()
 
 add_files(

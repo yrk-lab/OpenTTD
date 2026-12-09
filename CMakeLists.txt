@@ -182,7 +182,7 @@ check_ipo_supported(RESULT IPO_FOUND)
 show_options()
 
 if(UNIX AND NOT APPLE AND NOT OPTION_DEDICATED)
-    if(NOT SDL2_FOUND AND NOT ALLEGRO_FOUND)
+    if(NOT SDL2_FOUND AND NOT ALLEGRO_FOUND AND NOT OPTION_PLAN9)
         message(FATAL_ERROR "SDL2 or Allegro is required for this platform")
     endif()
     if(HARFBUZZ_FOUND AND NOT ICU_i18n_FOUND)
@@ -407,6 +407,13 @@ if(EMSCRIPTEN)
     # Build the .html (which builds the .js, .wasm, and .data too).
     set_target_properties(openttd PROPERTIES SUFFIX ".html")
     target_link_libraries(openttd WASM::WASM)
+endif()
+
+if(OPTION_PLAN9)
+    # Plan 9: the drivers (video, sound, music), and no XDG paths: the
+    # personal directory ($home/lib/openttd, PERSONAL_DIR) has the
+    # configuration too
+    add_definitions(-DWITH_PLAN9)
 endif()
 
 if(NOT PERSONAL_DIR STREQUAL "(not set)")
