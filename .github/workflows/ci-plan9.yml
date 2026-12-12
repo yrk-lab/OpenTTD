@@ -12,9 +12,12 @@ on:
   pull_request:
     branches:
     - 'plan9-*'
+  # the application branches: a topic branch alone (plan9-video, ...)
+  # is not the port
   push:
     branches:
-    - 'plan9-*'
+    - 'plan9-main'
+    - 'plan9-[0-9]*'
   workflow_dispatch:
 
 concurrency:
@@ -41,9 +44,11 @@ jobs:
       options: --device /dev/kvm --shm-size=2g
     env:
       sys: ${{ matrix.sys }}
-      # the commit under test; the image fetches it from this repository
+      # the commit under test, which the image fetches from this
+      # repository: for a pull request its merge into the branch, as
+      # a topic branch's head alone lacks the rest of the port
       ottdgit: ${{ github.server_url }}/${{ github.repository }}
-      p9rev: ${{ github.event.pull_request.head.sha || github.sha }}
+      p9rev: ${{ github.sha }}
     steps:
     - name: Build and check
       run: /ottd-p9/bin/check.sh
