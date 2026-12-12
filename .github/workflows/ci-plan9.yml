@@ -34,11 +34,11 @@ jobs:
       matrix:
         include:
         - sys: goken
-          image: ghcr.io/yrk-lab/ottd-p9:v0.1
+          image: ghcr.io/yrk-lab/ottd-p9:v0.2
         - sys: 9front
-          image: ghcr.io/yrk-lab/ottd-p9:v0.1-9front
+          image: ghcr.io/yrk-lab/ottd-p9:v0.2-9front
         - sys: 9legacy
-          image: ghcr.io/yrk-lab/ottd-p9:v0.1-9legacy
+          image: ghcr.io/yrk-lab/ottd-p9:v0.2-9legacy
     container:
       image: ${{ matrix.image }}
       options: --device /dev/kvm --shm-size=2g
