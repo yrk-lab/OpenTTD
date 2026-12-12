@@ -1,0 +1,66 @@
+name: CI - Plan 9
+
+# The Plan 9 port (https://github.com/yrk-lab/ottd-p9), as
+# ci-emscripten.yml builds for the web: in ottd-p9's toolchain image,
+# this commit is translated to Plan 9 C unit by unit and built, then
+# the gate's scenarios are played and their saves compared byte for
+# byte with the stock Linux build's.  goken runs the build compiled by
+# Plan 9's compilers on Linux; 9front and 9legacy build and run it in
+# a VM of that system (KVM).  See os/plan9/README.md.
+
+on:
+  pull_request:
+    branches:
+    - 'plan9-*'
+  # the application branches: a topic branch alone (plan9-video, ...)
+  # is not the port
+  push:
+    branches:
+    - 'plan9-main'
+    - 'plan9-[0-9]*'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan9:
+    name: Plan 9 (${{ matrix.sys }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - sys: goken
+          image: ghcr.io/yrk-lab/ottd-p9:v0.1
+        - sys: 9front
+          image: ghcr.io/yrk-lab/ottd-p9:v0.1-9front
+        - sys: 9legacy
+          image: ghcr.io/yrk-lab/ottd-p9:v0.1-9legacy
+    container:
+      image: ${{ matrix.image }}
+      options: --device /dev/kvm --shm-size=2g
+    env:
+      sys: ${{ matrix.sys }}
+      # the commit under test, which the image fetches from this
+      # repository: for a pull request its merge into the branch, as
+      # a topic branch's head alone lacks the rest of the port
+      ottdgit: ${{ github.server_url }}/${{ github.repository }}
+      p9rev: ${{ github.sha }}
+    steps:
+    - name: Build and check
+      run: /ottd-p9/bin/check.sh
+    - name: Results
+      if: always()
+      run: |
+        mkdir -p results
+        cp -r /ottd-p9/work/gate results/ 2>/dev/null || true
+        cp /ottd-p9/work/9f/results.txt /ottd-p9/work/9legacy/out.txt results/ 2>/dev/null || true
+    - name: Upload results
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: plan9-${{ matrix.sys }}
+        path: results/
