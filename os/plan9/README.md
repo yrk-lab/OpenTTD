@@ -18,7 +18,7 @@ Locally, the same as the CI job, with Docker:
 
 	docker run --rm --device /dev/kvm --shm-size=2g -e sys=9front \
 		-e p9rev=$(git rev-parse HEAD) \
-		ghcr.io/yrk-lab/ottd-p9:v0.2-9front /ottd-p9/bin/check.sh
+		ghcr.io/yrk-lab/ottd-p9:v0.3-9front /ottd-p9/bin/check.sh
 
 (p9rev must be pushed to the fork; without it the plan9-<release>
 branch is built.)  Building without Docker: ottd-p9's BUILDING.md.
