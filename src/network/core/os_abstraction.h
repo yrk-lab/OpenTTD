@@ -66,7 +66,9 @@ typedef unsigned long in_addr_t;
 #	endif
 #	define SOCKET int
 #	define INVALID_SOCKET -1
-#	define closesocket close
+#	if !defined(WITH_PLAN9) /* there sockets have their own close, by that name */
+#		define closesocket close
+#	endif
 /* Need this for FIONREAD on solaris */
 #	define BSD_COMP
 
