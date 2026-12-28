@@ -28,7 +28,7 @@ void ottd_cpuid(int info[4], int type)
 {
 	__cpuid(info, type);
 }
-#elif defined(__x86_64__) || defined(__i386)
+#elif (defined(__x86_64__) || defined(__i386)) && !defined(WITH_PLAN9)
 void ottd_cpuid(int info[4], int type)
 {
 #if defined(__i386) && defined(__PIC__)

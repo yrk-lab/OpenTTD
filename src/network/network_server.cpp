@@ -303,6 +303,8 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::CloseConnection(NetworkRecvSta
 /* static */ void ServerNetworkGameSocketHandler::Send()
 {
 	for (NetworkClientSocket *cs : NetworkClientSocket::Iterate()) {
+		/* A client closed while it was getting the map is still in the pool, without its savegame. */
+		if (cs->IsPendingDeletion()) continue;
 		if (cs->writable) {
 			if (cs->SendPackets() != SPS_CLOSED && cs->status == STATUS_MAP) {
 				/* This client is in the middle of a map-send, call the function for that */

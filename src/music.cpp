@@ -112,6 +112,7 @@ template <>
 }
 
 template class BaseMedia<MusicSet>;
+template std::optional<std::string_view> TryGetBaseSetFile(const ContentInfo &ci, bool md5sum, std::span<const std::unique_ptr<MusicSet>> sets);
 
 bool MusicSet::FillSetDetails(const IniFile &ini, const std::string &path, const std::string &full_filename)
 {

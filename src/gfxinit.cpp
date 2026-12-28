@@ -513,3 +513,4 @@ template <>
 }
 
 template class BaseMedia<GraphicsSet>;
+template std::optional<std::string_view> TryGetBaseSetFile(const ContentInfo &ci, bool md5sum, std::span<const std::unique_ptr<GraphicsSet>> sets);
