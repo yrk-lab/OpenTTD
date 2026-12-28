@@ -27,6 +27,8 @@
 /* No includes required. */
 #elif defined(__GLIBC__) && ((__GLIBC__ > 2) || ((__GLIBC__ == 2) && (__GLIBC_MINOR__ >= 25)))
 #	include <sys/random.h>
+#elif defined(WITH_PLAN9)
+#	include <sys/random.h>
 #elif defined(__EMSCRIPTEN__)
 #	include <emscripten.h>
 #endif
@@ -102,6 +104,8 @@ void RandomBytesWithFallback(std::span<uint8_t> buf)
 #elif defined(__GLIBC__) && ((__GLIBC__ > 2) || ((__GLIBC__ == 2) && (__GLIBC_MINOR__ >= 25)))
 	auto res = getrandom(buf.data(), buf.size(), 0);
 	if (res > 0 && static_cast<size_t>(res) == buf.size()) return;
+#elif defined(WITH_PLAN9)
+	if (getentropy(buf.data(), buf.size()) == 0) return;
 #elif defined(__EMSCRIPTEN__)
 	auto res = EM_ASM_INT({
 		var buf = $0;
