@@ -29,6 +29,7 @@
 #include "../console_func.h"
 #include "../string_func.h"
 #include "../debug.h"
+#include "../saveload/saveload.h"
 #include "plan9_v.h"
 
 #include <csignal>
@@ -241,6 +242,22 @@ static void P9Interrupt(int)
 	_p9_interrupted = 1;
 }
 
+/** rio's hangup note, when the window is closed. */
+static volatile std::sig_atomic_t _p9_hungup = 0;
+
+static void P9Hangup(int)
+{
+	_p9_hungup = 1;
+}
+
+/** The window was closed: no question can be shown any more, so save the game, as quitting with an autosave does, and quit. */
+static void WindowGone()
+{
+	if (_exit_game) return;
+	if (_game_mode != GM_MENU && _game_mode != GM_BOOTSTRAP) DoExitSave();
+	_exit_game = true;
+}
+
 std::optional<std::string_view> VideoDriver_Plan9::Start(const StringList &param)
 {
 	int w, h;
@@ -258,6 +275,7 @@ std::optional<std::string_view> VideoDriver_Plan9::Start(const StringList &param
 	/* The game loop in a thread of its own (ottd:game), as SDL's: painting does not hold it back (fast forward). */
 	this->is_game_threaded = !GetDriverParamBool(param, "no_threads") && !GetDriverParamBool(param, "no_thread");
 	std::signal(SIGINT, P9Interrupt);
+	std::signal(SIGHUP, P9Hangup);
 
 	/* The console in /srv: `echo save x >>/srv/ottd.cmd`, or `con -C /srv/ottd.cmd` from another window. */
 	const char *cmd = p9cmdpost();
@@ -365,6 +383,10 @@ bool VideoDriver_Plan9::PollEvent()
 		_p9_interrupted = 0;
 		HandleExitGameRequest();
 	}
+	if (_p9_hungup) {
+		_p9_hungup = 0;
+		WindowGone();
+	}
 	/* A line written to the console in /srv: run here, where the game state is locked (the console is not thread-safe). */
 	if (const char *line = p9cmdtake(); line != nullptr) {
 		IConsoleCmdExec(StrMakeValid(std::string_view(line)));
@@ -410,7 +432,7 @@ bool VideoDriver_Plan9::PollEvent()
 			break;
 
 		case P9E_EXIT:
-			HandleExitGameRequest();
+			WindowGone();
 			break;
 
 		case P9E_FOCUS:
